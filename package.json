@@ -1,0 +1,27 @@
+{
+  "name": "backup-proof",
+  "version": "0.1.0",
+  "description": "Does your backup actually work? Restores random files into a temp folder, opens them and tells you the truth.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "backup-proof": "bin/backup-proof.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atg06/backup-proof.git"
+  }
+}
