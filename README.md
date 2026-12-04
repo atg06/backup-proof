@@ -22,7 +22,7 @@ Coverage: 1840 of 1912 files are in the backup (under "Documents/").
 ```
 
 ## Install
-Not on the npm registry yet. Install it from GitHub (needs Node.js 18+ and git):
+**Install only from this GitHub repository.** We have no npm account, so `backup-proof` is not on npm. A package with the same name there is not ours; do not use `npx backup-proof` or `npm install backup-proof`. Install from GitHub (needs Node.js 18+ and git):
 
 ```
 npm install -g github:atg06/backup-proof
