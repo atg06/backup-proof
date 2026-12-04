@@ -4,9 +4,9 @@
 temporary folder (a real restore), compares them with your files and checks they still open. Then it gives you a plain verdict.
 
 ```
-npx backup-proof --source ~/Documents --backup /Volumes/MyDrive/Backup
-npx backup-proof --source C:\Users\me\Documents --backup E:\Backup --sample 40
-npx backup-proof --source ~/Photos --backup ~/photos-2025.zip
+npx github:atg06/backup-proof --source ~/Documents --backup /Volumes/MyDrive/Backup
+npx github:atg06/backup-proof --source C:\Users\me\Documents --backup E:\Backup --sample 40
+npx github:atg06/backup-proof --source ~/Photos --backup ~/photos-2025.zip
 ```
 
 ```
@@ -20,6 +20,15 @@ Coverage: 1840 of 1912 files are in the backup (under "Documents/").
   [BAD ] scans/passport.pdf  - PDF start or end marker missing
   [MISS] projects/new-offer.docx
 ```
+
+## Install
+Not on the npm registry yet. Install it from GitHub (needs Node.js 18+ and git):
+
+```
+npm install -g github:atg06/backup-proof
+```
+
+Then run `backup-proof ...`. To try it once without installing: `npx github:atg06/backup-proof ...`
 
 ## What it checks
 - **Real restore:** It restores 20 files by default (`--sample`). Half of them are your newest files, because that is where stale backups show. The other half are picked at random.
