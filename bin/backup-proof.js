@@ -19,8 +19,11 @@ missing files and backups on the same disk. Your files and the backup are only r
   --stale-days 7   warn when the backup is this much older than your newest file
   --json`); process.exit(source || backup ? 1 : 0);
 }
+const n = +(val('--sample') ?? 20), staleDays = +(val('--stale-days') ?? 7);
+if (!Number.isInteger(n) || n < 1) { console.error('backup-proof: --sample must be a whole number of 1 or more'); process.exit(3); }
+if (!Number.isFinite(staleDays) || staleDays < 0) { console.error('backup-proof: --stale-days must be a number of 0 or more'); process.exit(3); }
 try {
-  const r = prove({ source, backup, n: +(val('--sample') || 20), staleDays: +(val('--stale-days') || 7) });
+  const r = prove({ source, backup, n, staleDays });
   console.log(flags.has('--json') ? JSON.stringify(r, null, 2) : report(r));
   process.exit(r.verdict === 'FAIL' ? 2 : r.verdict === 'WARN' ? 1 : 0);
 } catch (e) { console.error('backup-proof: ' + e.message); process.exit(3); }

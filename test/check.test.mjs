@@ -44,3 +44,18 @@ test('openable spots broken files by type', () => {
   assert.equal(openable('a.txt', Buffer.alloc(100)).ok, false); assert.equal(openable('a.json', Buffer.from('{bad')).ok, false);
   assert.equal(findPrefix(['a/b.txt'], new Map([['x/y/a/b.txt', {}]]), 'y'), 'x/y/');
 });
+test('a backup copy with different content (not just older) is never reported as OK', () => {
+  const { src, bk } = setup(), t = Date.now() - 864e5;
+  w(bk, 'Documents/notes.txt', Buffer.from('HELLO'), t);   // same date, different bytes: silent corruption
+  const r = prove({ source: src, backup: bk, n: 10 });
+  assert.equal(r.results.find((x) => x.file === 'notes.txt').status, 'different');
+  assert.notEqual(r.verdict, 'OK'); assert.ok(r.warnings.some((x) => /notes\.txt/.test(x) && /differ/.test(x)), JSON.stringify(r.warnings));
+});
+test('the CLI refuses a --sample or --stale-days that is not a number instead of checking nothing', async () => {
+  const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
+  const { src, bk } = setup(), bin = new URL('../bin/backup-proof.js', import.meta.url);
+  for (const extra of [['--sample', 'abc'], ['--sample', '0'], ['--stale-days', 'x']]) {
+    const p = spawnSync(process.execPath, [fileURLToPath(bin),'--source', src, '--backup', bk, ...extra], { encoding: 'utf8' });
+    assert.equal(p.status, 3, extra.join(' ') + ': ' + p.stdout + p.stderr); assert.match(p.stderr, /must be/);
+  }
+});

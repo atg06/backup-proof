@@ -88,6 +88,8 @@ export function prove({ source, backup, n = 20, rnd = Math.random, now = Date.no
   if (sameDisk) warnings.push('The backup is on the same disk as the files. If that disk dies, both are gone.');
   if (newestSrc - newestBk > staleDays * 864e5) warnings.push(`The backup looks stale: its newest file is ${Math.round((newestSrc - newestBk) / 864e5)} days older than your newest file.`);
   if (present / rels.length < 0.95) warnings.push(`Only ${Math.round(present / rels.length * 100)}% of your files are in the backup.` + (notBacked.length ? ' Newest missing: ' + notBacked.join(', ') : ''));
+  const differs = results.filter((r) => r.status === 'different').map((r) => r.file);   // not older than your file, yet not identical: possible corruption
+  if (differs.length) warnings.push(`${differs.length} backup file(s) differ from your files although the backup is not older: ${differs.slice(0, 5).join(', ')}. Open them to check.`);
   const bad = results.filter((r) => ['missing', 'broken', 'unreadable'].includes(r.status)).length, older = results.filter((r) => r.status === 'older').length;
   const verdict = bad ? 'FAIL' : warnings.length || older ? 'WARN' : 'OK';
   return { verdict, results, coverage: { present, total: rels.length }, warnings, prefix, backupKind: bk.kind, checkedAt: new Date(now).toISOString() };
