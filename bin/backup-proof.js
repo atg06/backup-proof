@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // backup-proof: does your backup actually work? Takes a sample of files back out of it and proves they are intact.
+import { createRequire } from 'node:module';
 import { prove, report } from '../src/check.js';
 const argv = process.argv.slice(2), flags = new Set(argv.filter((a) => a.startsWith('--')));
 const val = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
+if (flags.has('--version')) { console.log(createRequire(import.meta.url)('../package.json').version); process.exit(0); }
 const source = val('--source'), backup = val('--backup');
 if (!source || !backup) {
   console.log(`backup-proof - does your backup actually work?
@@ -17,7 +19,8 @@ missing files and backups on the same disk. Your files and the backup are only r
 
   --sample 20      how many files to restore (half of them your newest files)
   --stale-days 7   warn when the backup is this much older than your newest file
-  --json`); process.exit(source || backup ? 1 : 0);
+  --json
+  --version`); process.exit(source || backup ? 1 : 0);
 }
 const n = +(val('--sample') ?? 20), staleDays = +(val('--stale-days') ?? 7);
 if (!Number.isInteger(n) || n < 1) { console.error('backup-proof: --sample must be a whole number of 1 or more'); process.exit(3); }

@@ -39,8 +39,10 @@ export function openable(name, buf) {
 export function openBackup(backup, sourceName) {
   if (/\.zip$/i.test(backup) && fs.statSync(backup).isFile()) {
     const z = readZip(fs.readFileSync(backup)); const files = new Map(), mtime = fs.statSync(backup).mtimeMs;
-    for (const n of z.names) if (!n.endsWith('/')) files.set(n, { size: null, mtime });
-    return { kind: 'zip', files, get: (rel) => z.readBuf(rel), mtimeOf: () => mtime, dev: fs.statSync(backup).dev };
+    // Windows PowerShell's Compress-Archive writes "sub\file.txt"; the zip standard says "sub/file.txt". Accept both.
+    const real = new Map();
+    for (const n of z.names) { const k = n.replace(/\\/g, '/'); if (!k.endsWith('/')) { files.set(k, { size: null, mtime }); real.set(k, n); } }
+    return { kind: 'zip', files, get: (rel) => z.readBuf(real.get(rel) ?? rel), mtimeOf: () => mtime, dev: fs.statSync(backup).dev };
   }
   const files = listTree(backup);
   return { kind: 'folder', files, get: (rel) => fs.readFileSync(path.join(backup, rel)), mtimeOf: (rel) => files.get(rel)?.mtime ?? 0, dev: fs.statSync(backup).dev };

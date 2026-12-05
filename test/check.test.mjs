@@ -59,3 +59,10 @@ test('the CLI refuses a --sample or --stale-days that is not a number instead of
     assert.equal(p.status, 3, extra.join(' ') + ': ' + p.stdout + p.stderr); assert.match(p.stderr, /must be/);
   }
 });
+test('a zip made by Windows PowerShell (backslashes in names) finds files in subfolders', () => {
+  const { src } = setup(), z = path.join(tmp(), 'ps.zip'), entries = {};
+  for (const f of ['cv.docx', 'scan.pdf', 'photo/a.png', 'notes.txt', 'data.json']) entries[f.replace('/', '\\')] = fs.readFileSync(path.join(src, f));
+  fs.writeFileSync(z, writeZip(entries));
+  const r = prove({ source: src, backup: z, n: 5 });
+  assert.equal(r.results.find((x) => x.file === 'photo/a.png').status, 'ok'); assert.equal(r.coverage.present, 5);
+});

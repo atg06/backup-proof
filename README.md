@@ -42,7 +42,7 @@ Then run `backup-proof ...`. To try it once without installing: `npx github:atg0
   - A folder that mirrors yours, even one level deeper, such as `Backup/Documents/...`.
   - OneDrive, Dropbox or Google Drive sync folders.
   - External drives, NAS shares.
-  - `.zip` archives.
+  - `.zip` archives, including ones made by Windows "Compress-Archive" or "Send to > Compressed folder".
 - **Exit code:** 0 = OK, 1 = warnings, 2 = problems. Use it in a monthly scheduled task. `--json` gives a machine-readable report.
 
 It only **reads** your files and the backup. The temporary folder is deleted afterwards. No dependencies, no network.
